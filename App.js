@@ -10,6 +10,7 @@ import {
   Alert,
   TouchableOpacity,
   TextInput,
+  ActivityIndicator,
 } from 'react-native';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -22,10 +23,38 @@ export default function App() {
   const [tasks, setTasks] = useState(initialTasks);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchText, setSearchText] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Load saved tasks when the app starts
+  useEffect(() => {
+    const loadTasks = async () => {
+      try {
+        const savedTasks = await AsyncStorage.getItem('student_tasks');
+
+        if (savedTasks !== null) {
+          const parsedTasks = JSON.parse(savedTasks);
+
+          if (Array.isArray(parsedTasks)) {
+            setTasks(parsedTasks);
+          }
+        }
+      } catch (error) {
+        console.log('Error loading tasks:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadTasks();
+  }, []);
 
   // Save tasks whenever the task list changes
   useEffect(() => {
     const saveTasks = async () => {
+      if (isLoading) {
+        return;
+      }
+
       try {
         await AsyncStorage.setItem(
           'student_tasks',
@@ -37,7 +66,7 @@ export default function App() {
     };
 
     saveTasks();
-  }, [tasks]);
+  }, [tasks, isLoading]);
 
   // Add a new task
   const handleAddTask = (newTask) => {
@@ -114,138 +143,146 @@ export default function App() {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
 
-      <ScrollView showsVerticalScrollIndicator={false}>
-
-        {/* Header */}
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.greeting}>Hello, Student! 👋</Text>
-            <Text style={styles.date}>Your academic planner</Text>
-          </View>
-
-          <View style={styles.profile}>
-            <Text style={styles.profileText}>S</Text>
-          </View>
-        </View>
-
-        {/* Dashboard */}
-        <View style={styles.content}>
-          <Text style={styles.title}>My Tasks</Text>
-
-          <Text style={styles.subtitle}>
-            Organize your day, one task at a time.
+      {isLoading ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#292D5E" />
+          <Text style={styles.loadingText}>
+            Loading your tasks...
           </Text>
-
-          {/* Task Summary */}
-          <View style={styles.summaryContainer}>
-            <View style={styles.summaryCard}>
-              <Text style={styles.cardNumber}>{totalTasks}</Text>
-              <Text style={styles.cardLabel}>Total Tasks</Text>
-            </View>
-
-            <View style={styles.summaryCard}>
-              <Text style={styles.cardNumber}>{completedTasks}</Text>
-              <Text style={styles.cardLabel}>Completed</Text>
-            </View>
-
-            <View style={styles.summaryCard}>
-              <Text style={styles.cardNumber}>{pendingTasks}</Text>
-              <Text style={styles.cardLabel}>Pending</Text>
-            </View>
-          </View>
-
-          {/* Welcome Card */}
-          <View style={styles.welcomeCard}>
-            <Text style={styles.welcome}>
-              Welcome to Student Task Manager!
-            </Text>
-
-            <Text style={styles.description}>
-              Manage your school activities and stay productive.
-            </Text>
-          </View>
-
-          {/* Add Task Form */}
-          <AddTaskForm onAddTask={handleAddTask} />
-
-          {/* Task List Section */}
-          <View style={styles.taskSection}>
-            <Text style={styles.sectionTitle}>My Activities</Text>
-
-            <Text style={styles.sectionSubtitle}>
-              Your upcoming academic activities
-            </Text>
-
-            {/* Search Bar */}
-            <TextInput
-              style={styles.searchInput}
-              placeholder="Search tasks..."
-              value={searchText}
-              onChangeText={setSearchText}
-            />
-
-            {/* Category Filters */}
-            <View style={styles.filterContainer}>
-              {categories.map((category) => (
-                <TouchableOpacity
-                  key={category}
-                  style={[
-                    styles.filterButton,
-                    selectedCategory === category &&
-                      styles.selectedFilter,
-                  ]}
-                  onPress={() => setSelectedCategory(category)}
-                >
-                  <Text
-                    style={[
-                      styles.filterText,
-                      selectedCategory === category &&
-                        styles.selectedFilterText,
-                    ]}
-                  >
-                    {category}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-
-            {/* Task List or Empty State */}
-            {filteredTasks.length === 0 ? (
-              <View style={styles.emptyContainer}>
-                <Text style={styles.emptyIcon}>📋</Text>
-
-                <Text style={styles.emptyTitle}>
-                  {tasks.length === 0
-                    ? 'No Tasks Yet!'
-                    : searchText.trim() !== ''
-                      ? 'No Matching Tasks'
-                      : 'No Tasks in This Category'}
-                </Text>
-
-                <Text style={styles.emptyDescription}>
-                  {tasks.length === 0
-                    ? 'Start organizing your activities by adding your first task.'
-                    : searchText.trim() !== ''
-                      ? 'Try another search term or check your spelling.'
-                      : 'Try selecting another category or add a new task.'}
-                </Text>
-              </View>
-            ) : (
-              filteredTasks.map((task) => (
-                <TaskItem
-                  key={task.id}
-                  title={task.title}
-                  category={`${task.category} • ${task.type}`}
-                  status={task.status}
-                  onToggle={() => handleToggleTask(task.id)}
-                  onDelete={() => handleDeleteTask(task.id)}
-                />
-              ))
-            )}
-          </View>
-
         </View>
-      </ScrollView>
+      ) : (
+        <ScrollView showsVerticalScrollIndicator={false}>
+
+          {/* Header */}
+          <View style={styles.header}>
+            <View>
+              <Text style={styles.greeting}>Hello, Student! 👋</Text>
+              <Text style={styles.date}>Your academic planner</Text>
+            </View>
+
+            <View style={styles.profile}>
+              <Text style={styles.profileText}>S</Text>
+            </View>
+          </View>
+
+          {/* Dashboard */}
+          <View style={styles.content}>
+            <Text style={styles.title}>My Tasks</Text>
+
+            <Text style={styles.subtitle}>
+              Organize your day, one task at a time.
+            </Text>
+
+            {/* Task Summary */}
+            <View style={styles.summaryContainer}>
+              <View style={styles.summaryCard}>
+                <Text style={styles.cardNumber}>{totalTasks}</Text>
+                <Text style={styles.cardLabel}>Total Tasks</Text>
+              </View>
+
+              <View style={styles.summaryCard}>
+                <Text style={styles.cardNumber}>{completedTasks}</Text>
+                <Text style={styles.cardLabel}>Completed</Text>
+              </View>
+
+              <View style={styles.summaryCard}>
+                <Text style={styles.cardNumber}>{pendingTasks}</Text>
+                <Text style={styles.cardLabel}>Pending</Text>
+              </View>
+            </View>
+
+            {/* Welcome Card */}
+            <View style={styles.welcomeCard}>
+              <Text style={styles.welcome}>
+                Welcome to Student Task Manager!
+              </Text>
+
+              <Text style={styles.description}>
+                Manage your school activities and stay productive.
+              </Text>
+            </View>
+
+            {/* Add Task Form */}
+            <AddTaskForm onAddTask={handleAddTask} />
+
+            {/* Task List Section */}
+            <View style={styles.taskSection}>
+              <Text style={styles.sectionTitle}>My Activities</Text>
+
+              <Text style={styles.sectionSubtitle}>
+                Your upcoming academic activities
+              </Text>
+
+              {/* Search Bar */}
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Search tasks..."
+                value={searchText}
+                onChangeText={setSearchText}
+              />
+
+              {/* Category Filters */}
+              <View style={styles.filterContainer}>
+                {categories.map((category) => (
+                  <TouchableOpacity
+                    key={category}
+                    style={[
+                      styles.filterButton,
+                      selectedCategory === category &&
+                        styles.selectedFilter,
+                    ]}
+                    onPress={() => setSelectedCategory(category)}
+                  >
+                    <Text
+                      style={[
+                        styles.filterText,
+                        selectedCategory === category &&
+                          styles.selectedFilterText,
+                      ]}
+                    >
+                      {category}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              {/* Task List or Empty State */}
+              {filteredTasks.length === 0 ? (
+                <View style={styles.emptyContainer}>
+                  <Text style={styles.emptyIcon}>📋</Text>
+
+                  <Text style={styles.emptyTitle}>
+                    {tasks.length === 0
+                      ? 'No Tasks Yet!'
+                      : searchText.trim() !== ''
+                        ? 'No Matching Tasks'
+                        : 'No Tasks in This Category'}
+                  </Text>
+
+                  <Text style={styles.emptyDescription}>
+                    {tasks.length === 0
+                      ? 'Start organizing your activities by adding your first task.'
+                      : searchText.trim() !== ''
+                        ? 'Try another search term or check your spelling.'
+                        : 'Try selecting another category or add a new task.'}
+                  </Text>
+                </View>
+              ) : (
+                filteredTasks.map((task) => (
+                  <TaskItem
+                    key={task.id}
+                    title={task.title}
+                    category={`${task.category} • ${task.type}`}
+                    status={task.status}
+                    onToggle={() => handleToggleTask(task.id)}
+                    onDelete={() => handleDeleteTask(task.id)}
+                  />
+                ))
+              )}
+            </View>
+          </View>
+        </ScrollView>
+      )}
     </SafeAreaView>
   );
 }
@@ -254,6 +291,16 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F5F6FA',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    marginTop: 12,
+    fontSize: 14,
+    color: '#777777',
   },
   header: {
     paddingHorizontal: 25,
