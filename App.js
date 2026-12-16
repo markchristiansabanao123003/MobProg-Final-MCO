@@ -13,21 +13,35 @@ export default function App() {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
 
+      {/* Application Header */}
       <View style={styles.header}>
+        <View>
+          <Text style={styles.greeting}>Hello, Student! 👋</Text>
+          <Text style={styles.date}>Your academic planner</Text>
+        </View>
+
+        <View style={styles.profile}>
+          <Text style={styles.profileText}>S</Text>
+        </View>
+      </View>
+
+      {/* Main Content */}
+      <View style={styles.content}>
         <Text style={styles.title}>My Tasks</Text>
+
         <Text style={styles.subtitle}>
           Organize your day, one task at a time.
         </Text>
-      </View>
 
-      <View style={styles.content}>
-        <Text style={styles.welcome}>
-          Welcome to Student Task Manager!
-        </Text>
+        <View style={styles.welcomeCard}>
+          <Text style={styles.welcome}>
+            Welcome to Student Task Manager!
+          </Text>
 
-        <Text style={styles.description}>
-          Manage your school activities and stay productive.
-        </Text>
+          <Text style={styles.description}>
+            Manage your school activities and stay productive.
+          </Text>
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -39,8 +53,37 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F6FA',
   },
   header: {
-    padding: 25,
-    paddingTop: 35,
+    paddingHorizontal: 25,
+    paddingVertical: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  greeting: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#292D5E',
+  },
+  date: {
+    fontSize: 13,
+    color: '#777777',
+    marginTop: 5,
+  },
+  profile: {
+    width: 45,
+    height: 45,
+    borderRadius: 25,
+    backgroundColor: '#292D5E',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  profileText: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  content: {
+    padding: 20,
   },
   title: {
     fontSize: 30,
@@ -52,8 +95,8 @@ const styles = StyleSheet.create({
     color: '#777777',
     marginTop: 8,
   },
-  content: {
-    margin: 20,
+  welcomeCard: {
+    marginTop: 25,
     padding: 25,
     backgroundColor: '#FFFFFF',
     borderRadius: 15,
