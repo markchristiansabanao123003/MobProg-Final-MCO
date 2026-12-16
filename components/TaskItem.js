@@ -1,25 +1,57 @@
 
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+} from 'react-native';
 
-export default function TaskItem({ title, category, status }) {
+export default function TaskItem({
+  title,
+  category,
+  status,
+  onToggle,
+}) {
+  const isCompleted = status === 'Completed';
+
   return (
     <View style={styles.taskCard}>
       <View style={styles.taskInfo}>
-        <Text style={styles.taskTitle}>{title}</Text>
-        <Text style={styles.taskCategory}>{category}</Text>
+        <Text
+          style={[
+            styles.taskTitle,
+            isCompleted && styles.completedTitle,
+          ]}
+        >
+          {title}
+        </Text>
+
+        <Text style={styles.taskCategory}>
+          {category}
+        </Text>
       </View>
 
-      <Text
+      <TouchableOpacity
         style={[
-          styles.status,
-          status === 'Completed'
-            ? styles.completed
-            : styles.pending,
+          styles.statusButton,
+          isCompleted
+            ? styles.completedButton
+            : styles.pendingButton,
         ]}
+        onPress={onToggle}
       >
-        {status}
-      </Text>
+        <Text
+          style={[
+            styles.statusText,
+            isCompleted
+              ? styles.completedText
+              : styles.pendingText,
+          ]}
+        >
+          {isCompleted ? 'Completed' : 'Pending'}
+        </Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -44,19 +76,34 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#292D5E',
   },
+  completedTitle: {
+    textDecorationLine: 'line-through',
+    color: '#999999',
+  },
   taskCategory: {
     fontSize: 12,
     color: '#888888',
     marginTop: 6,
   },
-  status: {
+  statusButton: {
+    paddingVertical: 7,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+  },
+  pendingButton: {
+    backgroundColor: '#FFF3DC',
+  },
+  completedButton: {
+    backgroundColor: '#E0F5E9',
+  },
+  statusText: {
     fontSize: 11,
     fontWeight: 'bold',
   },
-  pending: {
+  pendingText: {
     color: '#D99020',
   },
-  completed: {
+  completedText: {
     color: '#269B63',
   },
 });

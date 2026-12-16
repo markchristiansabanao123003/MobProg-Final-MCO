@@ -14,12 +14,28 @@ import initialTasks from './data/tasks';
 import AddTaskForm from './components/AddTaskForm';
 
 export default function App() {
-  // Store tasks using React state
   const [tasks, setTasks] = useState(initialTasks);
 
   // Add a new task
   const handleAddTask = (newTask) => {
     setTasks((currentTasks) => [...currentTasks, newTask]);
+  };
+
+  // Toggle task status
+  const handleToggleTask = (taskId) => {
+    setTasks((currentTasks) =>
+      currentTasks.map((task) =>
+        task.id === taskId
+          ? {
+              ...task,
+              status:
+                task.status === 'Completed'
+                  ? 'Pending'
+                  : 'Completed',
+            }
+          : task
+      )
+    );
   };
 
   // Calculate task summaries
@@ -103,6 +119,7 @@ export default function App() {
                 title={task.title}
                 category={`${task.category} • ${task.type}`}
                 status={task.status}
+                onToggle={() => handleToggleTask(task.id)}
               />
             ))}
           </View>
