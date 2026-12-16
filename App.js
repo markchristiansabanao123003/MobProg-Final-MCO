@@ -1,4 +1,5 @@
 import TaskItem from './components/TaskItem';
+import tasks from './data/tasks';
 import React from 'react';
 import {
   View,
@@ -72,23 +73,14 @@ export default function App() {
               Your upcoming academic activities
             </Text>
 
-            <TaskItem
-              title="Mathematics Assignment"
-              category="School • Assignment"
-              status="Pending"
-            />
-
-            <TaskItem
-              title="Programming Quiz"
-              category="School • Quiz"
-              status="Pending"
-            />
-
-            <TaskItem
-              title="Mobile Programming Project"
-              category="Projects • Activity"
-              status="Completed"
-            />
+            {tasks.map((task) => (
+              <TaskItem
+                key={task.id}
+                title={task.title}
+                category={task.category}
+                status={task.status}
+              />
+            ))}
           </View>
 
         </View>
