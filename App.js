@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -12,6 +12,8 @@ import {
   TextInput,
 } from 'react-native';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import TaskItem from './components/TaskItem';
 import initialTasks from './data/tasks';
 import AddTaskForm from './components/AddTaskForm';
@@ -20,6 +22,22 @@ export default function App() {
   const [tasks, setTasks] = useState(initialTasks);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchText, setSearchText] = useState('');
+
+  // Save tasks whenever the task list changes
+  useEffect(() => {
+    const saveTasks = async () => {
+      try {
+        await AsyncStorage.setItem(
+          'student_tasks',
+          JSON.stringify(tasks)
+        );
+      } catch (error) {
+        console.log('Error saving tasks:', error);
+      }
+    };
+
+    saveTasks();
+  }, [tasks]);
 
   // Add a new task
   const handleAddTask = (newTask) => {
