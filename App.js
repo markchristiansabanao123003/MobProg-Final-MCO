@@ -1,5 +1,6 @@
 import TaskItem from './components/TaskItem';
 import tasks from './data/tasks';
+import AddTaskForm from './components/AddTaskForm';
 import React from 'react';
 import {
   View,
@@ -64,7 +65,8 @@ export default function App() {
             </Text>
           </View>
 
-          
+          <AddTaskForm />
+
           {/* Task List Section */}
           <View style={styles.taskSection}>
             <Text style={styles.sectionTitle}>My Activities</Text>
