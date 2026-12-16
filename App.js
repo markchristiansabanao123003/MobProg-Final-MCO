@@ -9,6 +9,7 @@ import {
   ScrollView,
   Alert,
   TouchableOpacity,
+  TextInput,
 } from 'react-native';
 
 import TaskItem from './components/TaskItem';
@@ -18,6 +19,7 @@ import AddTaskForm from './components/AddTaskForm';
 export default function App() {
   const [tasks, setTasks] = useState(initialTasks);
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [searchText, setSearchText] = useState('');
 
   // Add a new task
   const handleAddTask = (newTask) => {
@@ -76,12 +78,20 @@ export default function App() {
   const pendingTasks = totalTasks - completedTasks;
 
   // Filter tasks by category
-  const filteredTasks =
+  const categoryFilteredTasks =
     selectedCategory === 'All'
       ? tasks
       : tasks.filter(
           (task) => task.category === selectedCategory
         );
+
+  // Search tasks by title
+  const filteredTasks = categoryFilteredTasks.filter(
+    (task) =>
+      task.title.toLowerCase().includes(
+        searchText.trim().toLowerCase()
+      )
+  );
 
   const categories = ['All', 'School', 'Personal', 'Projects'];
 
@@ -151,6 +161,14 @@ export default function App() {
               Your upcoming academic activities
             </Text>
 
+            {/* Search Bar */}
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Search tasks..."
+              value={searchText}
+              onChangeText={setSearchText}
+            />
+
             {/* Category Filters */}
             <View style={styles.filterContainer}>
               {categories.map((category) => (
@@ -176,10 +194,10 @@ export default function App() {
               ))}
             </View>
 
-            {/* Filtered Task List */}
+            {/* Filtered and Searched Task List */}
             {filteredTasks.length === 0 ? (
               <Text style={styles.emptyMessage}>
-                No tasks found in this category.
+                No matching tasks found.
               </Text>
             ) : (
               filteredTasks.map((task) => (
@@ -302,6 +320,15 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#777777',
     marginTop: 5,
+    marginBottom: 15,
+  },
+  searchInput: {
+    backgroundColor: '#FFFFFF',
+    padding: 14,
+    borderRadius: 10,
+    fontSize: 14,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
     marginBottom: 15,
   },
   filterContainer: {
