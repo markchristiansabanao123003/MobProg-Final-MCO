@@ -1,4 +1,4 @@
-
+import TaskItem from './components/TaskItem';
 import React from 'react';
 import {
   View,
@@ -63,53 +63,34 @@ export default function App() {
             </Text>
           </View>
 
+          
           {/* Task List Section */}
           <View style={styles.taskSection}>
             <Text style={styles.sectionTitle}>My Activities</Text>
+
             <Text style={styles.sectionSubtitle}>
               Your upcoming academic activities
             </Text>
 
-            {/* Task 1 */}
-            <View style={styles.taskCard}>
-              <View style={styles.taskInfo}>
-                <Text style={styles.taskTitle}>
-                  Mathematics Assignment
-                </Text>
-                <Text style={styles.taskCategory}>
-                  School • Assignment
-                </Text>
-              </View>
-              <Text style={styles.pending}>Pending</Text>
-            </View>
+            <TaskItem
+              title="Mathematics Assignment"
+              category="School • Assignment"
+              status="Pending"
+            />
 
-            {/* Task 2 */}
-            <View style={styles.taskCard}>
-              <View style={styles.taskInfo}>
-                <Text style={styles.taskTitle}>
-                  Programming Quiz
-                </Text>
-                <Text style={styles.taskCategory}>
-                  School • Quiz
-                </Text>
-              </View>
-              <Text style={styles.pending}>Pending</Text>
-            </View>
+            <TaskItem
+              title="Programming Quiz"
+              category="School • Quiz"
+              status="Pending"
+            />
 
-            {/* Task 3 */}
-            <View style={styles.taskCard}>
-              <View style={styles.taskInfo}>
-                <Text style={styles.taskTitle}>
-                  Mobile Programming Project
-                </Text>
-                <Text style={styles.taskCategory}>
-                  Projects • Activity
-                </Text>
-              </View>
-              <Text style={styles.completed}>Completed</Text>
-            </View>
-
+            <TaskItem
+              title="Mobile Programming Project"
+              category="Projects • Activity"
+              status="Completed"
+            />
           </View>
+
         </View>
       </ScrollView>
     </SafeAreaView>
