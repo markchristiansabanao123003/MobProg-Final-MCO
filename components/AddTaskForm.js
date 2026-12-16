@@ -9,12 +9,35 @@ import {
   Alert,
 } from 'react-native';
 
-export default function AddTaskForm() {
+export default function AddTaskForm({ onAddTask }) {
   const [title, setTitle] = useState('');
   const [type, setType] = useState('');
   const [category, setCategory] = useState('School');
 
   const categories = ['School', 'Personal', 'Projects'];
+
+  const handleAddTask = () => {
+    if (!title.trim() || !type.trim()) {
+      Alert.alert('Missing Information', 'Please complete all fields.');
+      return;
+    }
+
+    const newTask = {
+      id: Date.now().toString(),
+      title: title.trim(),
+      category: category,
+      type: type.trim(),
+      status: 'Pending',
+    };
+
+    onAddTask(newTask);
+
+    setTitle('');
+    setType('');
+    setCategory('School');
+
+    Alert.alert('Success', 'Your task has been added!');
+  };
 
   return (
     <View style={styles.container}>
@@ -62,10 +85,7 @@ export default function AddTaskForm() {
 
       <TouchableOpacity
         style={styles.addButton}
-        onPress={() => Alert.alert(
-          'Form Ready',
-          'Task creation will be implemented in the next step.'
-        )}
+        onPress={handleAddTask}
       >
         <Text style={styles.addButtonText}>+ Add Task</Text>
       </TouchableOpacity>

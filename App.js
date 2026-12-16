@@ -1,7 +1,5 @@
-import TaskItem from './components/TaskItem';
-import tasks from './data/tasks';
-import AddTaskForm from './components/AddTaskForm';
-import React from 'react';
+
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -11,7 +9,28 @@ import {
   ScrollView,
 } from 'react-native';
 
+import TaskItem from './components/TaskItem';
+import initialTasks from './data/tasks';
+import AddTaskForm from './components/AddTaskForm';
+
 export default function App() {
+  // Store tasks using React state
+  const [tasks, setTasks] = useState(initialTasks);
+
+  // Add a new task
+  const handleAddTask = (newTask) => {
+    setTasks((currentTasks) => [...currentTasks, newTask]);
+  };
+
+  // Calculate task summaries
+  const totalTasks = tasks.length;
+
+  const completedTasks = tasks.filter(
+    (task) => task.status === 'Completed'
+  ).length;
+
+  const pendingTasks = totalTasks - completedTasks;
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
@@ -33,6 +52,7 @@ export default function App() {
         {/* Dashboard */}
         <View style={styles.content}>
           <Text style={styles.title}>My Tasks</Text>
+
           <Text style={styles.subtitle}>
             Organize your day, one task at a time.
           </Text>
@@ -40,17 +60,17 @@ export default function App() {
           {/* Task Summary */}
           <View style={styles.summaryContainer}>
             <View style={styles.summaryCard}>
-              <Text style={styles.cardNumber}>12</Text>
+              <Text style={styles.cardNumber}>{totalTasks}</Text>
               <Text style={styles.cardLabel}>Total Tasks</Text>
             </View>
 
             <View style={styles.summaryCard}>
-              <Text style={styles.cardNumber}>5</Text>
+              <Text style={styles.cardNumber}>{completedTasks}</Text>
               <Text style={styles.cardLabel}>Completed</Text>
             </View>
 
             <View style={styles.summaryCard}>
-              <Text style={styles.cardNumber}>7</Text>
+              <Text style={styles.cardNumber}>{pendingTasks}</Text>
               <Text style={styles.cardLabel}>Pending</Text>
             </View>
           </View>
@@ -60,12 +80,14 @@ export default function App() {
             <Text style={styles.welcome}>
               Welcome to Student Task Manager!
             </Text>
+
             <Text style={styles.description}>
               Manage your school activities and stay productive.
             </Text>
           </View>
 
-          <AddTaskForm />
+          {/* Add Task Form */}
+          <AddTaskForm onAddTask={handleAddTask} />
 
           {/* Task List Section */}
           <View style={styles.taskSection}>
@@ -193,39 +215,5 @@ const styles = StyleSheet.create({
     color: '#777777',
     marginTop: 5,
     marginBottom: 15,
-  },
-  taskCard: {
-    backgroundColor: '#FFFFFF',
-    padding: 18,
-    borderRadius: 12,
-    marginBottom: 12,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    elevation: 2,
-  },
-  taskInfo: {
-    flex: 1,
-    marginRight: 8,
-  },
-  taskTitle: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    color: '#292D5E',
-  },
-  taskCategory: {
-    fontSize: 12,
-    color: '#888888',
-    marginTop: 6,
-  },
-  pending: {
-    color: '#D99020',
-    fontSize: 11,
-    fontWeight: 'bold',
-  },
-  completed: {
-    color: '#269B63',
-    fontSize: 11,
-    fontWeight: 'bold',
   },
 });
