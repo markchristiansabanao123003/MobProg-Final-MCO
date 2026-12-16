@@ -13,7 +13,7 @@ export default function App() {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
 
-      {/* Application Header */}
+      {/* Header */}
       <View style={styles.header}>
         <View>
           <Text style={styles.greeting}>Hello, Student! 👋</Text>
@@ -25,14 +25,34 @@ export default function App() {
         </View>
       </View>
 
-      {/* Main Content */}
+      {/* Dashboard */}
       <View style={styles.content}>
         <Text style={styles.title}>My Tasks</Text>
-
         <Text style={styles.subtitle}>
           Organize your day, one task at a time.
         </Text>
 
+        {/* Task Summary */}
+        <View style={styles.summaryContainer}>
+
+          <View style={styles.summaryCard}>
+            <Text style={styles.cardNumber}>12</Text>
+            <Text style={styles.cardLabel}>Total Tasks</Text>
+          </View>
+
+          <View style={styles.summaryCard}>
+            <Text style={styles.cardNumber}>5</Text>
+            <Text style={styles.cardLabel}>Completed</Text>
+          </View>
+
+          <View style={styles.summaryCard}>
+            <Text style={styles.cardNumber}>7</Text>
+            <Text style={styles.cardLabel}>Pending</Text>
+          </View>
+
+        </View>
+
+        {/* Welcome Card */}
         <View style={styles.welcomeCard}>
           <Text style={styles.welcome}>
             Welcome to Student Task Manager!
@@ -94,6 +114,30 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#777777',
     marginTop: 8,
+  },
+  summaryContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 25,
+  },
+  summaryCard: {
+    backgroundColor: '#FFFFFF',
+    width: '31%',
+    paddingVertical: 20,
+    borderRadius: 12,
+    alignItems: 'center',
+    elevation: 2,
+  },
+  cardNumber: {
+    fontSize: 25,
+    fontWeight: 'bold',
+    color: '#292D5E',
+  },
+  cardLabel: {
+    fontSize: 11,
+    color: '#777777',
+    marginTop: 8,
+    textAlign: 'center',
   },
   welcomeCard: {
     marginTop: 25,
