@@ -49,10 +49,7 @@ export default function App() {
       'Delete Task',
       'Are you sure you want to delete this task?',
       [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
+        { text: 'Cancel', style: 'cancel' },
         {
           text: 'Delete',
           style: 'destructive',
@@ -194,11 +191,27 @@ export default function App() {
               ))}
             </View>
 
-            {/* Filtered and Searched Task List */}
+            {/* Task List or Empty State */}
             {filteredTasks.length === 0 ? (
-              <Text style={styles.emptyMessage}>
-                No matching tasks found.
-              </Text>
+              <View style={styles.emptyContainer}>
+                <Text style={styles.emptyIcon}>📋</Text>
+
+                <Text style={styles.emptyTitle}>
+                  {tasks.length === 0
+                    ? 'No Tasks Yet!'
+                    : searchText.trim() !== ''
+                      ? 'No Matching Tasks'
+                      : 'No Tasks in This Category'}
+                </Text>
+
+                <Text style={styles.emptyDescription}>
+                  {tasks.length === 0
+                    ? 'Start organizing your activities by adding your first task.'
+                    : searchText.trim() !== ''
+                      ? 'Try another search term or check your spelling.'
+                      : 'Try selecting another category or add a new task.'}
+                </Text>
+              </View>
             ) : (
               filteredTasks.map((task) => (
                 <TaskItem
@@ -357,12 +370,29 @@ const styles = StyleSheet.create({
   selectedFilterText: {
     color: '#FFFFFF',
   },
-  emptyMessage: {
-    color: '#888888',
-    fontSize: 14,
-    textAlign: 'center',
-    padding: 20,
+  emptyContainer: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    padding: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    marginTop: 5,
+    elevation: 2,
+  },
+  emptyIcon: {
+    fontSize: 45,
+    marginBottom: 12,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#292D5E',
+    textAlign: 'center',
+  },
+  emptyDescription: {
+    fontSize: 13,
+    color: '#888888',
+    textAlign: 'center',
+    lineHeight: 21,
+    marginTop: 8,
   },
 });
