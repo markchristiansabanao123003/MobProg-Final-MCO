@@ -77,7 +77,7 @@ export default function App() {
               <TaskItem
                 key={task.id}
                 title={task.title}
-                category={task.category}
+                category={`${task.category} • ${task.type}`}
                 status={task.status}
               />
             ))}
