@@ -25,7 +25,7 @@ export default function App() {
   const [searchText, setSearchText] = useState('');
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load saved tasks when the app starts
+  // Load saved tasks
   useEffect(() => {
     const loadTasks = async () => {
       try {
@@ -48,12 +48,10 @@ export default function App() {
     loadTasks();
   }, []);
 
-  // Save tasks whenever the task list changes
+  // Save tasks whenever they change
   useEffect(() => {
     const saveTasks = async () => {
-      if (isLoading) {
-        return;
-      }
+      if (isLoading) return;
 
       try {
         await AsyncStorage.setItem(
@@ -68,12 +66,12 @@ export default function App() {
     saveTasks();
   }, [tasks, isLoading]);
 
-  // Add a new task
+  // Add task
   const handleAddTask = (newTask) => {
     setTasks((currentTasks) => [...currentTasks, newTask]);
   };
 
-  // Toggle task status
+  // Complete or undo task
   const handleToggleTask = (taskId) => {
     setTasks((currentTasks) =>
       currentTasks.map((task) =>
@@ -102,9 +100,7 @@ export default function App() {
           style: 'destructive',
           onPress: () => {
             setTasks((currentTasks) =>
-              currentTasks.filter(
-                (task) => task.id !== taskId
-              )
+              currentTasks.filter((task) => task.id !== taskId)
             );
           },
         },
@@ -112,7 +108,7 @@ export default function App() {
     );
   };
 
-  // Calculate task summaries
+  // Dashboard calculations
   const totalTasks = tasks.length;
 
   const completedTasks = tasks.filter(
@@ -121,7 +117,12 @@ export default function App() {
 
   const pendingTasks = totalTasks - completedTasks;
 
-  // Filter tasks by category
+  const progressPercentage =
+    totalTasks === 0
+      ? 0
+      : Math.round((completedTasks / totalTasks) * 100);
+
+  // Filter by category
   const categoryFilteredTasks =
     selectedCategory === 'All'
       ? tasks
@@ -129,7 +130,7 @@ export default function App() {
           (task) => task.category === selectedCategory
         );
 
-  // Search tasks by title
+  // Search by title
   const filteredTasks = categoryFilteredTasks.filter(
     (task) =>
       task.title.toLowerCase().includes(
@@ -141,23 +142,35 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor="#20264F"
+      />
 
       {isLoading ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#292D5E" />
+          <ActivityIndicator size="large" color="#5264D8" />
           <Text style={styles.loadingText}>
-            Loading your tasks...
+            Preparing your dashboard...
           </Text>
         </View>
       ) : (
-        <ScrollView showsVerticalScrollIndicator={false}>
-
-          {/* Header */}
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+        >
+          {/* Modern Header */}
           <View style={styles.header}>
             <View>
-              <Text style={styles.greeting}>Hello, Student! 👋</Text>
-              <Text style={styles.date}>Your academic planner</Text>
+              <Text style={styles.headerLabel}>
+                STUDENT TASK MANAGER
+              </Text>
+              <Text style={styles.greeting}>
+                Hello, Student! 👋
+              </Text>
+              <Text style={styles.headerSubtitle}>
+                Let's make today productive.
+              </Text>
             </View>
 
             <View style={styles.profile}>
@@ -165,64 +178,140 @@ export default function App() {
             </View>
           </View>
 
-          {/* Dashboard */}
           <View style={styles.content}>
-            <Text style={styles.title}>My Tasks</Text>
+            {/* Dashboard Heading */}
+            <View style={styles.headingContainer}>
+              <View>
+                <Text style={styles.title}>Dashboard</Text>
+                <Text style={styles.subtitle}>
+                  Here's your productivity overview.
+                </Text>
+              </View>
+              <Text style={styles.dateBadge}>
+                TODAY
+              </Text>
+            </View>
 
-            <Text style={styles.subtitle}>
-              Organize your day, one task at a time.
+            {/* Progress Card */}
+            <View style={styles.progressCard}>
+              <View style={styles.progressTop}>
+                <View>
+                  <Text style={styles.progressLabel}>
+                    OVERALL PROGRESS
+                  </Text>
+                  <Text style={styles.progressTitle}>
+                    Keep it up!
+                  </Text>
+                </View>
+
+                <View style={styles.progressCircle}>
+                  <Text style={styles.progressPercentage}>
+                    {progressPercentage}%
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.progressTrack}>
+                <View
+                  style={[
+                    styles.progressFill,
+                    { width: `${progressPercentage}%` },
+                  ]}
+                />
+              </View>
+
+              <Text style={styles.progressDescription}>
+                {completedTasks} out of {totalTasks} tasks completed.
+              </Text>
+            </View>
+
+            {/* Summary Cards */}
+            <Text style={styles.sectionTitle}>
+              Task Overview
             </Text>
 
-            {/* Task Summary */}
             <View style={styles.summaryContainer}>
               <View style={styles.summaryCard}>
-                <Text style={styles.cardNumber}>{totalTasks}</Text>
-                <Text style={styles.cardLabel}>Total Tasks</Text>
+                <Text style={styles.summaryIcon}>📚</Text>
+                <Text style={styles.cardNumber}>
+                  {totalTasks}
+                </Text>
+                <Text style={styles.cardLabel}>
+                  Total Tasks
+                </Text>
               </View>
 
               <View style={styles.summaryCard}>
-                <Text style={styles.cardNumber}>{completedTasks}</Text>
-                <Text style={styles.cardLabel}>Completed</Text>
+                <Text style={styles.summaryIcon}>✅</Text>
+                <Text style={styles.cardNumber}>
+                  {completedTasks}
+                </Text>
+                <Text style={styles.cardLabel}>
+                  Completed
+                </Text>
               </View>
 
               <View style={styles.summaryCard}>
-                <Text style={styles.cardNumber}>{pendingTasks}</Text>
-                <Text style={styles.cardLabel}>Pending</Text>
+                <Text style={styles.summaryIcon}>⏳</Text>
+                <Text style={styles.cardNumber}>
+                  {pendingTasks}
+                </Text>
+                <Text style={styles.cardLabel}>
+                  Pending
+                </Text>
               </View>
             </View>
 
-            {/* Welcome Card */}
+            {/* Productivity Message */}
             <View style={styles.welcomeCard}>
-              <Text style={styles.welcome}>
-                Welcome to Student Task Manager!
-              </Text>
+              <View style={styles.welcomeIcon}>
+                <Text style={styles.welcomeEmoji}>🚀</Text>
+              </View>
 
-              <Text style={styles.description}>
-                Manage your school activities and stay productive.
-              </Text>
+              <View style={styles.welcomeContent}>
+                <Text style={styles.welcome}>
+                  Stay on Track!
+                </Text>
+                <Text style={styles.description}>
+                  Break your goals into smaller tasks and
+                  accomplish them one step at a time.
+                </Text>
+              </View>
             </View>
 
-            {/* Add Task Form */}
-            <AddTaskForm onAddTask={handleAddTask} />
+            {/* Add Task */}
+            <View style={styles.addTaskSection}>
+              <Text style={styles.sectionTitle}>
+                Create a Task
+              </Text>
+              <AddTaskForm onAddTask={handleAddTask} />
+            </View>
 
-            {/* Task List Section */}
+            {/* Task List */}
             <View style={styles.taskSection}>
-              <Text style={styles.sectionTitle}>My Activities</Text>
+              <Text style={styles.sectionTitle}>
+                My Activities
+              </Text>
 
               <Text style={styles.sectionSubtitle}>
-                Your upcoming academic activities
+                Manage and track your activities.
               </Text>
 
-              {/* Search Bar */}
+              {/* Search */}
               <TextInput
                 style={styles.searchInput}
-                placeholder="Search tasks..."
+                placeholder="🔍  Search your tasks..."
+                placeholderTextColor="#999999"
                 value={searchText}
                 onChangeText={setSearchText}
               />
 
-              {/* Category Filters */}
-              <View style={styles.filterContainer}>
+              {/* Categories */}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.filterContainer}
+              >
                 {categories.map((category) => (
                   <TouchableOpacity
                     key={category}
@@ -244,7 +333,7 @@ export default function App() {
                     </Text>
                   </TouchableOpacity>
                 ))}
-              </View>
+              </ScrollView>
 
               {/* Task List or Empty State */}
               {filteredTasks.length === 0 ? (
@@ -263,8 +352,8 @@ export default function App() {
                     {tasks.length === 0
                       ? 'Start organizing your activities by adding your first task.'
                       : searchText.trim() !== ''
-                        ? 'Try another search term or check your spelling.'
-                        : 'Try selecting another category or add a new task.'}
+                        ? 'Try another search term.'
+                        : 'Try selecting another category.'}
                   </Text>
                 </View>
               ) : (
@@ -280,6 +369,10 @@ export default function App() {
                 ))
               )}
             </View>
+
+            <Text style={styles.footer}>
+              Student Task Manager • Stay Productive
+            </Text>
           </View>
         </ScrollView>
       )}
@@ -290,7 +383,10 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F6FA',
+    backgroundColor: '#F4F6FC',
+  },
+  scrollContent: {
+    paddingBottom: 30,
   },
   loadingContainer: {
     flex: 1,
@@ -299,107 +395,211 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 12,
-    fontSize: 14,
     color: '#777777',
   },
   header: {
-    paddingHorizontal: 25,
-    paddingVertical: 20,
+    backgroundColor: '#20264F',
+    paddingHorizontal: 24,
+    paddingTop: 25,
+    paddingBottom: 35,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    borderBottomLeftRadius: 25,
+    borderBottomRightRadius: 25,
+  },
+  headerLabel: {
+    color: '#AEB8F5',
+    fontSize: 10,
+    fontWeight: 'bold',
+    letterSpacing: 2,
+    marginBottom: 10,
   },
   greeting: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: 'bold',
-    color: '#292D5E',
+    color: '#FFFFFF',
   },
-  date: {
+  headerSubtitle: {
     fontSize: 13,
-    color: '#777777',
-    marginTop: 5,
+    color: '#D0D4EA',
+    marginTop: 7,
   },
   profile: {
-    width: 45,
-    height: 45,
-    borderRadius: 25,
-    backgroundColor: '#292D5E',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#5264D8',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#8793EA',
   },
   profileText: {
     color: '#FFFFFF',
-    fontSize: 20,
+    fontSize: 21,
     fontWeight: 'bold',
   },
   content: {
-    padding: 20,
+    paddingHorizontal: 20,
+    marginTop: 25,
+  },
+  headingContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 20,
   },
   title: {
-    fontSize: 30,
+    fontSize: 26,
     fontWeight: 'bold',
-    color: '#292D5E',
+    color: '#20264F',
   },
   subtitle: {
-    fontSize: 14,
-    color: '#777777',
-    marginTop: 8,
+    fontSize: 12,
+    color: '#85899D',
+    marginTop: 5,
+  },
+  dateBadge: {
+    backgroundColor: '#E8EBFF',
+    color: '#5264D8',
+    fontSize: 10,
+    fontWeight: 'bold',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 20,
+    overflow: 'hidden',
+  },
+  progressCard: {
+    backgroundColor: '#FFFFFF',
+    padding: 20,
+    borderRadius: 18,
+    elevation: 3,
+    marginBottom: 28,
+  },
+  progressTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  progressLabel: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    color: '#85899D',
+    letterSpacing: 1,
+  },
+  progressTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#20264F',
+    marginTop: 7,
+  },
+  progressCircle: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    backgroundColor: '#E8EBFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  progressPercentage: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#5264D8',
+  },
+  progressTrack: {
+    height: 10,
+    backgroundColor: '#ECEEF5',
+    borderRadius: 10,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: 10,
+    backgroundColor: '#5264D8',
+    borderRadius: 10,
+  },
+  progressDescription: {
+    fontSize: 12,
+    color: '#85899D',
+    marginTop: 12,
+  },
+  sectionTitle: {
+    fontSize: 19,
+    fontWeight: 'bold',
+    color: '#20264F',
   },
   summaryContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 25,
+    marginTop: 15,
+    marginBottom: 25,
   },
   summaryCard: {
     backgroundColor: '#FFFFFF',
     width: '31%',
-    paddingVertical: 22,
+    paddingVertical: 18,
     borderRadius: 15,
     alignItems: 'center',
-    elevation: 3,
-    borderWidth: 1,
-    borderColor: '#EEEEF5',
+    elevation: 2,
+  },
+  summaryIcon: {
+    fontSize: 20,
+    marginBottom: 8,
   },
   cardNumber: {
-    fontSize: 25,
+    fontSize: 23,
     fontWeight: 'bold',
     color: '#292D5E',
   },
   cardLabel: {
-    fontSize: 11,
-    color: '#777777',
-    marginTop: 8,
-    textAlign: 'center',
+    fontSize: 10,
+    color: '#85899D',
+    marginTop: 6,
   },
   welcomeCard: {
-    marginTop: 25,
-    padding: 25,
     backgroundColor: '#292D5E',
-    borderRadius: 18,
-    elevation: 3,
+    padding: 20,
+    borderRadius: 17,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 30,
+  },
+  welcomeIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: '#414A87',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 15,
+  },
+  welcomeEmoji: {
+    fontSize: 24,
+  },
+  welcomeContent: {
+    flex: 1,
   },
   welcome: {
-    fontSize: 20,
+    fontSize: 17,
     fontWeight: 'bold',
     color: '#FFFFFF',
   },
   description: {
-    fontSize: 14,
-    color: '#E0E1F0',
-    marginTop: 10,
-    lineHeight: 22,
+    fontSize: 12,
+    color: '#D0D4EA',
+    marginTop: 6,
+    lineHeight: 19,
+  },
+  addTaskSection: {
+    marginBottom: 30,
   },
   taskSection: {
-    marginTop: 30,
-  },
-  sectionTitle: {
-    fontSize: 21,
-    fontWeight: 'bold',
-    color: '#292D5E',
+    marginTop: 5,
   },
   sectionSubtitle: {
-    fontSize: 13,
-    color: '#777777',
+    fontSize: 12,
+    color: '#85899D',
     marginTop: 5,
     marginBottom: 15,
   },
@@ -407,25 +607,22 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     padding: 15,
     borderRadius: 12,
-    fontSize: 14,
+    fontSize: 13,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    borderColor: '#E7E9F1',
     marginBottom: 15,
-    elevation: 1,
   },
   filterContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 18,
+    gap: 9,
+    paddingBottom: 15,
   },
   filterButton: {
     backgroundColor: '#FFFFFF',
     paddingVertical: 10,
-    paddingHorizontal: 14,
+    paddingHorizontal: 17,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    borderColor: '#E7E9F1',
   },
   selectedFilter: {
     backgroundColor: '#292D5E',
@@ -433,7 +630,7 @@ const styles = StyleSheet.create({
   },
   filterText: {
     fontSize: 12,
-    color: '#555555',
+    color: '#666B80',
     fontWeight: '600',
   },
   selectedFilterText: {
@@ -445,23 +642,29 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     alignItems: 'center',
     marginTop: 5,
-    elevation: 2,
   },
   emptyIcon: {
-    fontSize: 45,
+    fontSize: 42,
     marginBottom: 12,
   },
   emptyTitle: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: 'bold',
     color: '#292D5E',
     textAlign: 'center',
   },
   emptyDescription: {
-    fontSize: 13,
+    fontSize: 12,
     color: '#888888',
     textAlign: 'center',
-    lineHeight: 21,
+    lineHeight: 20,
     marginTop: 8,
+  },
+  footer: {
+    textAlign: 'center',
+    color: '#A0A3B2',
+    fontSize: 11,
+    marginTop: 30,
+    marginBottom: 10,
   },
 });
