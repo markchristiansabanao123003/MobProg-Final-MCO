@@ -12,6 +12,7 @@ export default function TaskItem({
   category,
   status,
   onToggle,
+  onDelete,
 }) {
   const isCompleted = status === 'Completed';
 
@@ -30,28 +31,37 @@ export default function TaskItem({
         <Text style={styles.taskCategory}>
           {category}
         </Text>
-      </View>
 
-      <TouchableOpacity
-        style={[
-          styles.statusButton,
-          isCompleted
-            ? styles.completedButton
-            : styles.pendingButton,
-        ]}
-        onPress={onToggle}
-      >
-        <Text
-          style={[
-            styles.statusText,
-            isCompleted
-              ? styles.completedText
-              : styles.pendingText,
-          ]}
-        >
-          {isCompleted ? 'Completed' : 'Pending'}
-        </Text>
-      </TouchableOpacity>
+        <View style={styles.actions}>
+          <TouchableOpacity
+            style={[
+              styles.statusButton,
+              isCompleted
+                ? styles.completedButton
+                : styles.pendingButton,
+            ]}
+            onPress={onToggle}
+          >
+            <Text
+              style={[
+                styles.statusText,
+                isCompleted
+                  ? styles.completedText
+                  : styles.pendingText,
+              ]}
+            >
+              {status}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.deleteButton}
+            onPress={onDelete}
+          >
+            <Text style={styles.deleteText}>Delete</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
     </View>
   );
 }
@@ -62,14 +72,10 @@ const styles = StyleSheet.create({
     padding: 18,
     borderRadius: 12,
     marginBottom: 12,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
     elevation: 2,
   },
   taskInfo: {
     flex: 1,
-    marginRight: 8,
   },
   taskTitle: {
     fontSize: 15,
@@ -85,9 +91,15 @@ const styles = StyleSheet.create({
     color: '#888888',
     marginTop: 6,
   },
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 12,
+    gap: 10,
+  },
   statusButton: {
     paddingVertical: 7,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     borderRadius: 8,
   },
   pendingButton: {
@@ -105,5 +117,16 @@ const styles = StyleSheet.create({
   },
   completedText: {
     color: '#269B63',
+  },
+  deleteButton: {
+    backgroundColor: '#FCE8E8',
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+  },
+  deleteText: {
+    color: '#D93030',
+    fontSize: 11,
+    fontWeight: 'bold',
   },
 });

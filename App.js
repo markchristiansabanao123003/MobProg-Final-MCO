@@ -7,6 +7,7 @@ import {
   SafeAreaView,
   StatusBar,
   ScrollView,
+  Alert,
 } from 'react-native';
 
 import TaskItem from './components/TaskItem';
@@ -35,6 +36,31 @@ export default function App() {
             }
           : task
       )
+    );
+  };
+
+  // Delete task
+  const handleDeleteTask = (taskId) => {
+    Alert.alert(
+      'Delete Task',
+      'Are you sure you want to delete this task?',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => {
+            setTasks((currentTasks) =>
+              currentTasks.filter(
+                (task) => task.id !== taskId
+              )
+            );
+          },
+        },
+      ]
     );
   };
 
@@ -113,15 +139,22 @@ export default function App() {
               Your upcoming academic activities
             </Text>
 
-            {tasks.map((task) => (
-              <TaskItem
-                key={task.id}
-                title={task.title}
-                category={`${task.category} • ${task.type}`}
-                status={task.status}
-                onToggle={() => handleToggleTask(task.id)}
-              />
-            ))}
+            {tasks.length === 0 ? (
+              <Text style={styles.emptyMessage}>
+                No tasks available. Add a new task!
+              </Text>
+            ) : (
+              tasks.map((task) => (
+                <TaskItem
+                  key={task.id}
+                  title={task.title}
+                  category={`${task.category} • ${task.type}`}
+                  status={task.status}
+                  onToggle={() => handleToggleTask(task.id)}
+                  onDelete={() => handleDeleteTask(task.id)}
+                />
+              ))
+            )}
           </View>
 
         </View>
@@ -232,5 +265,13 @@ const styles = StyleSheet.create({
     color: '#777777',
     marginTop: 5,
     marginBottom: 15,
+  },
+  emptyMessage: {
+    color: '#888888',
+    fontSize: 14,
+    textAlign: 'center',
+    padding: 20,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
   },
 });
