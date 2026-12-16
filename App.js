@@ -8,6 +8,7 @@ import {
   StatusBar,
   ScrollView,
   Alert,
+  TouchableOpacity,
 } from 'react-native';
 
 import TaskItem from './components/TaskItem';
@@ -16,6 +17,7 @@ import AddTaskForm from './components/AddTaskForm';
 
 export default function App() {
   const [tasks, setTasks] = useState(initialTasks);
+  const [selectedCategory, setSelectedCategory] = useState('All');
 
   // Add a new task
   const handleAddTask = (newTask) => {
@@ -72,6 +74,16 @@ export default function App() {
   ).length;
 
   const pendingTasks = totalTasks - completedTasks;
+
+  // Filter tasks by category
+  const filteredTasks =
+    selectedCategory === 'All'
+      ? tasks
+      : tasks.filter(
+          (task) => task.category === selectedCategory
+        );
+
+  const categories = ['All', 'School', 'Personal', 'Projects'];
 
   return (
     <SafeAreaView style={styles.container}>
@@ -139,12 +151,38 @@ export default function App() {
               Your upcoming academic activities
             </Text>
 
-            {tasks.length === 0 ? (
+            {/* Category Filters */}
+            <View style={styles.filterContainer}>
+              {categories.map((category) => (
+                <TouchableOpacity
+                  key={category}
+                  style={[
+                    styles.filterButton,
+                    selectedCategory === category &&
+                      styles.selectedFilter,
+                  ]}
+                  onPress={() => setSelectedCategory(category)}
+                >
+                  <Text
+                    style={[
+                      styles.filterText,
+                      selectedCategory === category &&
+                        styles.selectedFilterText,
+                    ]}
+                  >
+                    {category}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            {/* Filtered Task List */}
+            {filteredTasks.length === 0 ? (
               <Text style={styles.emptyMessage}>
-                No tasks available. Add a new task!
+                No tasks found in this category.
               </Text>
             ) : (
-              tasks.map((task) => (
+              filteredTasks.map((task) => (
                 <TaskItem
                   key={task.id}
                   title={task.title}
@@ -265,6 +303,32 @@ const styles = StyleSheet.create({
     color: '#777777',
     marginTop: 5,
     marginBottom: 15,
+  },
+  filterContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 18,
+  },
+  filterButton: {
+    backgroundColor: '#FFFFFF',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+  },
+  selectedFilter: {
+    backgroundColor: '#292D5E',
+    borderColor: '#292D5E',
+  },
+  filterText: {
+    fontSize: 12,
+    color: '#555555',
+    fontWeight: '600',
+  },
+  selectedFilterText: {
+    color: '#FFFFFF',
   },
   emptyMessage: {
     color: '#888888',
